@@ -7,63 +7,157 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%231f4e9c%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Roboto,Arial%22>AR</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261202f">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217">
+<link rel="stylesheet" href="../assets/css/explainer.css?v=20261217">
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))</script>
 <title>The Geometry of Language Model Logits · Aravind Ramana</title>
+<meta name="description" content="Every time a chatbot picks its next word, it first scores every word it knows. Sort those scores and a surprisingly simple pattern appears: a straight line. Part of that line is just what sorting does. Its steepness is something the model learns.">
 </head>
 <body data-root="../" data-page="projects">
 <main class="container">
-<article class="article">
-  <a class="back" href="../projects.html">← all projects</a>
-  <p class="eyebrow" style="margin:22px 0 0">Language Models · NeurIPS 2026 Workshop (PriGM)</p>
-  <h1>The Geometry of Language Model Logits: Generic Structure and Learned Departures</h1>
-  <p class="meta">Swathi Shree Narashiman, <strong>Aravind Ramana Venkatramanan</strong>, <a href="https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri">Nambi Seshadri</a></p>
-
-  <div class="links-row">
-    <a class="pill primary" href="https://arxiv.org/abs/2610.18520">arXiv</a>
-    <a class="pill" href="https://arxiv.org/pdf/2610.18520">PDF</a>
+<div class="xp">
+  <header class="xp-hero">
+    <a class="back" href="../projects.html">← all projects</a>
+    <p class="xp-kicker">NeurIPS 2026 Workshop (PriGM) · Language models</p>
+    <h1 class="xp-title">The Geometry of Language Model Logits</h1>
+    <p class="xp-lede">Every time a chatbot picks its next word, it first scores every word it knows. Sort those scores and a surprisingly simple pattern appears: a straight line. Part of that line is just what sorting does. Its steepness is something the model learns.</p>
+    <p class="xp-byline">Swathi Shree Narashiman, <strong>Aravind Ramana Venkatramanan</strong>, <a href="https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri">Nambi Seshadri</a></p>
+    <p class="xp-links"><a class="xp-btn" href="https://arxiv.org/abs/2610.18520">Paper (arXiv)</a><a class="xp-btn" href="https://arxiv.org/pdf/2610.18520">PDF</a></p>
+  </header>
+  <article class="xp-body">
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>Before writing each word, a language model gives a <strong>score to every word in its vocabulary</strong>, often more than 50,000 of them.</li>
+    <li>We sorted those scores from highest to lowest. Plotted the right way, the top 2,000 form an <strong>almost perfectly straight line</strong>, in every model and sentence we tried.</li>
+    <li>Sorting random numbers gives a similar-looking line, so the <em>shape</em> alone is not evidence of learning. The <strong>steepness</strong> is: trained models are about 8× steeper than untrained ones, and steeper models predict better.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="0.99" data-decimals="2">0.99</div><div class="l">how well a straight line fits the sorted scores (1.00 = perfect)</div></div>
+    <div class="xp-stat"><div class="n" data-count="0.2" data-decimals="1">0.2</div><div class="l">slope of the line in an untrained model</div></div>
+    <div class="xp-stat"><div class="n">1.4–1.7</div><div class="l">slope after training, across model families</div></div>
   </div>
+</section>
 
-  <div class="callout">
-    <p><strong>TL;DR.</strong> The ordered head logits of trained language models follow a remarkably consistent <strong>log-linear law</strong>, z<sub>(r)</sub> ≈ μ − α log r. Generic order-statistic effects explain the shape but not the slope: trained models sit at <strong>α ≈ 1.4–1.7</strong>, compared with ≈ 0.2 at initialization, and α correlates with predictive performance.</p>
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>What a language model does before every word</h2>
+  <p>A language model writes one word at a time. At each step it looks at the text so far and gives every word in its vocabulary a number, called a <span class="xp-term" data-def="The raw score a model gives each possible next word. Higher means more likely. Scores are turned into probabilities that add up to 1.">logit</span>. High scores mean "this word fits well here". The scores are then turned into probabilities, and the model picks a word.</p>
+  <p>Usually people only look at the winner. We looked at the <strong>whole list</strong>: what do the scores of the 2nd, 10th or 1,000th best word look like?</p>
+
+  <figure class="xp-fig" id="fig-sort">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 330" role="img" aria-label="Animation: word scores are sorted, then plotted on a log scale where they form a straight line"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> A cartoon of one prediction step. The model scores candidate next words for "The cat sat on the …". Sorted from best to worst and plotted against the <em>logarithm</em> of their rank, the scores fall on a straight line. Illustrative numbers.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Ranking every runner in a marathon by finishing time. The gap between 1st and 2nd is large, between 100th and 101st it is tiny. A log scale stretches the top of the list and squeezes the tail, and that is what turns this kind of curve into a straight line.</p>
   </div>
+</section>
 
-  <h2>Abstract</h2>
-  <p>Autoregressive language models produce, at every prediction step, a vocabulary-sized logit vector whose structure determines the conditional next-token distribution. We empirically identify that the ordered vocabulary-head logits follow a remarkably consistent log-linear relation z<sub>(r)</sub> ≈ μ − α log r across prediction contexts, architectures, and scales, emerging progressively during pretraining. To our knowledge, this is the first systematic analysis of the logit geometry underlying the distributional assumptions used in prior decoding work such as Basu et al. (2021).</p>
-  <p>While controlled order-statistic baselines spanning bounded, light-tailed, and heavier-tailed distributions can largely explain the observed log-linear geometry, they do not explain the systematic shift in the slope α: trained language models exhibit α ≈ 1.4–1.7, sitting well above the initialization baseline (α ≈ 0.2). Moreover, α correlates with predictive performance, suggesting that it captures learned structure beyond generic extreme-value effects.</p>
+<section class="xp-section">
+  <p class="xp-label">The finding</p>
+  <h2>The same straight line, everywhere</h2>
+  <p>We measured this across many models and thousands of sentences from ten books. Each time, the top 2,000 sorted scores fit a straight line almost perfectly. If you normalise the lines and stack them on top of each other, they collapse into a single curve.</p>
 
-  <h2>Figures</h2>
-  <div class="figures">
-    <figure>
-      <img src="../assets/img/logits/spectrum.png" alt="Ordered logit spectrum for Llama-3.2-1B">
-      <figcaption><b>Ordered logit spectrum.</b> Sorted logits for one Llama-3.2-1B prediction context, plotted against log r, with the least-squares fit z<sub>(r)</sub> = μ − α log r over the top K = 2000 ranks.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/logits/collapse.png" alt="Collapse of normalized ordered logit spectra">
-      <figcaption><b>Spectral collapse.</b> Normalized ordered-logit spectra from 1,000 prediction contexts across ten books (Llama-3.2-1B). The black curve is the corpus mean.</figcaption>
-    </figure>
-    <figure class="wide">
-      <img src="../assets/img/logits/k-dependence.png" alt="Spectral slope versus rank cutoff">
-      <figcaption><b>Rank-cutoff robustness.</b> Spectral slope α as a function of rank cutoff K for four model families, compared with Gaussian and Exponential order-statistic baselines.</figcaption>
-    </figure>
-    <figure class="wide">
-      <img src="../assets/img/logits/training-dynamics.png" alt="Evolution of ordered logit geometry during pretraining">
-      <figcaption><b>Emergence during pretraining.</b> Mean normalized ordered-logit spectra for Pythia-410M (solid) and Pythia-1B (dashed) across training checkpoints.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/logits/divergence.png" alt="Divergence of spectral reconstruction">
-      <figcaption><b>Spectral reconstruction.</b> Mean divergence between the true next-token distribution and a reconstruction from K exact logits plus a two-parameter log-linear tail, averaged over four models.</figcaption>
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="One sentence">
+      <img src="../assets/img/logits/spectrum.png" alt="Sorted logits for one Llama-3.2-1B context with a fitted straight line" loading="lazy" style="max-width:520px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data.</b> Sorted scores from Llama-3.2-1B for one prediction (blue dots) and the fitted line (red). The fit explains 99.8% of the variation.</p>
+    </div>
+    <div class="xp-tab" data-title="1,000 sentences">
+      <img src="../assets/img/logits/collapse.png" alt="Normalised sorted logits from 1,000 contexts collapsing onto one curve" loading="lazy" style="max-width:520px;width:100%;margin:0 auto;display:block">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data.</b> 1,000 randomly chosen predictions from ten books, each rescaled. They all trace the same shape. The black curve is the average.</p>
+    </div>
+    <div class="xp-tab" data-title="During training">
+      <img src="../assets/img/logits/training-dynamics.png" alt="Evolution of the sorted-logit curve during pretraining of Pythia models" loading="lazy">
+      <p class="xp-caption" style="padding:8px 0 0"><b>Real data.</b> The pattern is not there at the start. It appears gradually as Pythia-410M (solid) and Pythia-1B (dashed) are trained.</p>
+    </div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The twist</p>
+  <h2>Is the line just a side effect of sorting?</h2>
+  <p>Here is the catch. If you take <em>any</em> big pile of random numbers and sort them, you also get a smooth, predictable curve. Statisticians call these <span class="xp-term" data-def="The values you get by sorting random samples: the largest, second largest, and so on. Their shape is predictable even when the samples are pure noise.">order statistics</span>. So the straight line on its own could be a statistical accident rather than something the model learned.</p>
+  <p>To check, we compared real models against random numbers drawn in several controlled ways. Step through the comparison:</p>
+
+  <div class="xp-steps" id="steps-slope">
+    <div class="xp-step" data-title="Random numbers">
+      <p class="xp-step-kicker">Baseline</p>
+      <h3>Sorted random numbers also make a line…</h3>
+      <p>An untrained model is a machine full of random numbers. Its sorted scores already look fairly straight on a log scale, but the line is <strong>almost flat</strong>: slope about <strong>0.2</strong>. No word is much more likely than the others.</p>
+    </div>
+    <div class="xp-step" data-title="Trained model">
+      <p class="xp-step-kicker">After training</p>
+      <h3>…but training makes it much steeper</h3>
+      <p>After training, the line has a slope of <strong>1.4 to 1.7</strong>, about 8× steeper. Random-number baselines of every kind we tried could reproduce the <em>shape</em>, but none could reproduce this <em>slope</em>. That gap is what the model has learned.</p>
+    </div>
+    <div class="xp-step" data-title="Better models">
+      <p class="xp-step-kicker">Why it matters</p>
+      <h3>Steeper lines go with better predictions</h3>
+      <p>Across models, a steeper slope goes together with better predictive performance. The slope therefore captures something real about how confident and well-calibrated a model's guesses are, beyond what sorting gives you for free.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="svg-slope" viewBox="0 0 700 300" role="img" aria-label="Sorted scores on a log scale: a flat line for random numbers and a steep line for trained models"></svg></div>
+      <p class="xp-caption">Sorted scores against log-rank. The dashed line is the random baseline (slope ≈ 0.2), the solid line a trained model (slope ≈ 1.6). Schematic based on the paper's numbers.</p>
     </figure>
   </div>
-  <p style="color:var(--muted);font-size:0.85rem">Figures from the <a href="https://arxiv.org/abs/2610.18520">arXiv preprint</a>.</p>
+</section>
 
-  <h2>Research areas</h2>
-  <div class="chips">
-    <span class="chip">Large Language Models</span><span class="chip">Logit-Space Geometry</span><span class="chip">Extreme-Value Statistics</span><span class="chip">Mathematical Foundations of ML</span>
-  </div>
-</article>
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>What the slope does to the model's choices</h2>
+  <p>A straight line on a log scale has a neat consequence: the probability of the word at rank <em>r</em> falls off like <em>1 / r</em><sup>slope</sup>, a <span class="xp-term" data-def="A relationship where something shrinks in proportion to a power of its rank. Word frequencies in human language famously follow one (Zipf's law).">power law</span>. Drag the slider to see how the slope changes how much probability goes to the top words.</p>
+
+  <figure class="xp-fig" id="fig-slider">
+    <div class="xp-fig-head">
+      <label for="alpha" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px;width:100%">
+        slope <input id="alpha" type="range" min="0.1" max="2.0" step="0.05" value="1.6" style="flex:1"> <b id="alpha-val" style="min-width:2.6em">1.60</b>
+      </label>
+    </div>
+    <div class="xp-stage"><svg id="svg-bars" viewBox="0 0 700 260" role="img" aria-label="Bar chart of probabilities for the top ten words for the chosen slope"></svg></div>
+    <p class="xp-caption">Probabilities of the top 10 of 2,000 candidate words when the scores follow a straight line with this slope. At 0.2 (untrained) the choice is close to uniform; at 1.4–1.7 (trained) a handful of words take most of the probability. Illustration.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">A practical bonus</p>
+  <h2>Two numbers can stand in for thousands</h2>
+  <p>Because the long tail of the list is so regular, you only need the exact scores of the top few words. The rest can be filled in from just <strong>two numbers</strong>: where the line starts and how steep it is. We measured how close this reconstruction gets to the true next-word probabilities, which could be useful for compressing or speeding up how predictions are stored and sent.</p>
+  <details class="xp-details">
+    <summary>For the curious: the exact relation <span class="xp-pill">math</span></summary>
+    <div>
+      <p>Sort the scores so that <em>z</em><sub>(1)</sub> ≥ <em>z</em><sub>(2)</sub> ≥ … For the top <em>K</em> = 2,000 ranks,</p>
+      <p class="xp-math">z<sub>(r)</sub> ≈ μ − α · log r,&nbsp;&nbsp; r = 1, …, K</p>
+      <p>where μ depends on the sentence and α &gt; 0 is the slope. The fit has mean R² ≈ 0.99 for every model studied. Since probabilities are proportional to e<sup>z</sup>, this means p<sub>(r)</sub> ∝ r<sup>−α</sup> over the head of the vocabulary. The comparison baselines are sorted samples from bounded, light-tailed and heavier-tailed distributions, matched to each model's vocabulary size.</p>
+      <img src="../assets/img/logits/k-dependence.png" alt="Spectral slope versus rank cutoff K for four model families compared with random baselines" loading="lazy" style="width:100%;border-radius:8px;background:#fff">
+      <p class="xp-caption" style="padding:8px 0 0">The slope α for different cut-offs K, for four model families (coloured) and random baselines (grey). The gap between trained models and the baselines holds at every K.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">The Geometry of Language Model Logits: Generic Structure and Learned Departures</p>
+  <p>Swathi Shree Narashiman, <strong>Aravind Ramana Venkatramanan</strong>, <a href="https://jacobsschool.ucsd.edu/people/profile/nambirajan-seshadri">Nambi Seshadri</a>. NeurIPS 2026 Workshop (PriGM). <a href="https://arxiv.org/abs/2610.18520">arXiv:2610.18520</a></p>
+  <div class="xp-bib"><pre>@misc{narashiman2026geometrylanguagemodellogits,
+  title         = {The Geometry of Language Model Logits: Generic Structure and Learned Departures},
+  author        = {Narashiman, Swathi Shree and Venkatramanan, Aravind Ramana and Seshadri, Nambi},
+  year          = {2026},
+  eprint        = {2610.18520},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL}
+}</pre></div>
+</section>
+  </article>
+</div>
 </main>
-<script src="../assets/js/site.js?v=20261202f"></script>
+<script src="../assets/js/site.js?v=20261217"></script>
+<script src="../assets/js/explainer.js?v=20261217"></script>
+<script src="../assets/js/xp/logits.js?v=20261217"></script>
 </body>
 </html>

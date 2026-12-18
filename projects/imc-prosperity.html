@@ -7,37 +7,112 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%231f4e9c%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Roboto,Arial%22>AR</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261202f">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217">
+<link rel="stylesheet" href="../assets/css/explainer.css?v=20261217">
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))</script>
 <title>IMC Prosperity 3 · Aravind Ramana</title>
+<meta name="description" content="IMC Prosperity is a global trading competition where participants write programs that trade in a simulated market. Aravind Ramana finished 26th in the world and 5th in India among more than 12,000 traders in Prosperity 3 (2025).">
 </head>
 <body data-root="../" data-page="projects">
 <main class="container">
-<article class="article">
-  <a class="back" href="../projects.html">← all projects</a>
-  <p class="eyebrow" style="margin:22px 0 0">Algorithmic Trading · 2025</p>
-  <h1>IMC Prosperity 3</h1>
-  <p class="meta">Global algorithmic trading competition by <a href="https://www.imc.com/">IMC Trading</a> · 12,000+ participants</p>
-
-  <div class="links-row">
-    <a class="pill" href="https://prosperity.imc.com/">Competition website</a>
+<div class="xp">
+  <header class="xp-hero">
+    <a class="back" href="../projects.html">← all projects</a>
+    <p class="xp-kicker">Algorithmic trading competition · 2025</p>
+    <h1 class="xp-title">IMC Prosperity 3</h1>
+    <p class="xp-lede">A global trading competition where participants write computer programs that buy and sell in a simulated market. Aravind finished 26th in the world and 5th in India, out of more than 12,000 traders.</p>
+    <p class="xp-byline"><strong>Aravind Ramana</strong> · competition run by <a href="https://www.imc.com/">IMC Trading</a></p>
+    <p class="xp-links"><a class="xp-btn" href="https://prosperity.imc.com/">Competition website</a></p>
+  </header>
+  <article class="xp-body">
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li><strong>Prosperity</strong> is a trading competition run by IMC Trading. Everything happens in a virtual, simulated market, so no real money is traded.</li>
+    <li>It mixes <strong>algorithmic rounds</strong>, where you upload a Python program that trades on its own, with <strong>manual rounds</strong>, where you answer trading puzzles directly.</li>
+    <li>In Prosperity 3 (2025), Aravind ranked <strong>26th globally</strong> and <strong>5th in India</strong> among more than 12,000 traders.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n" data-count="26" data-suffix="th">26th</div><div class="l">global rank</div></div>
+    <div class="xp-stat"><div class="n" data-count="5" data-suffix="th">5th</div><div class="l">rank in India</div></div>
+    <div class="xp-stat"><div class="n" data-count="12000" data-suffix="+">12,000+</div><div class="l">traders taking part</div></div>
   </div>
+</section>
 
-  <div class="stats" style="grid-template-columns:repeat(2,1fr);margin-top:28px">
-    <div class="stat" style="border-bottom:0"><div class="num">26<sup>th</sup></div><div class="what">Global Rank</div><div class="where">12,000+ traders</div></div>
-    <div class="stat" style="border-bottom:0;border-right:0"><div class="num">5<sup>th</sup></div><div class="what">Rank in India</div><div class="where">IMC Prosperity 3</div></div>
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>A trading floor inside a computer</h2>
+  <p>As the organisers describe it on the <a href="https://prosperity.imc.com/">competition website</a>, Prosperity is a virtual trading simulation, designed for university students but open to anyone. The game has its own made-up currency and a storyline, and it runs in rounds. Each round has two parts that are scored independently:</p>
+  <ul>
+    <li><strong>An algorithmic challenge.</strong> You upload a Python program. It watches the simulated market and decides on its own when to buy and sell.</li>
+    <li><strong>A manual challenge.</strong> You submit your answers directly on the platform. These are puzzles that draw on game theory and probability.</li>
+  </ul>
+  <p>To follow what a trading program does, it helps to know how a market is organised. The rest of this page explains the basic ideas with a toy example. It is a general illustration, not a description of Aravind's entry.</p>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">The basic idea</p>
+  <h2>How a market matches buyers and sellers</h2>
+  <p>Most electronic markets keep an <span class="xp-term" data-def="A live list of everyone's offers to buy and to sell, sorted by price.">order book</span>. People who want to buy post a <span class="xp-term" data-def="An offer to buy: 'I will pay this price for this many units.'">bid</span>. People who want to sell post an <span class="xp-term" data-def="An offer to sell: 'I will sell this many units at this price.' Also called an offer.">ask</span>. The highest bid and the lowest ask face each other, and the gap between them is the <span class="xp-term" data-def="The difference between the best (lowest) asking price and the best (highest) bid.">spread</span>.</p>
+  <p>Someone who wants to trade <em>right now</em> does not wait: a seller accepts the best bid, a buyer accepts the best ask. A <span class="xp-term" data-def="A trader who keeps posting both a bid and an ask, ready to trade either way, and earns the gap between the two prices.">market maker</span> stands in the middle and posts both a bid and an ask, so that impatient buyers and sellers always find someone to trade with.</p>
+
+  <figure class="xp-fig" id="pr-fig-book">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 360" role="img" aria-label="Animation: a toy order book where a market maker posts a bid at 99 and an ask at 101, buys from a seller and sells to a buyer, earning the spread"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> A toy order book. Bars on the left are offers to buy, bars on the right are offers to sell, and their length is the quantity. The market maker posts a bid at 99 and an ask at 101, buys one unit from an impatient seller, sells one to an impatient buyer, and keeps the difference. Illustration with made-up prices.</p>
+  </figure>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>A currency-exchange booth at an airport. It buys dollars from travellers at one price and sells them to other travellers at a slightly higher price. It does not need to guess where the exchange rate is heading; it earns the small gap on every pair of trades. Its risk is being stuck holding dollars when the rate suddenly drops.</p>
   </div>
+</section>
 
-  <h2>Overview</h2>
-  <p>Prosperity is IMC’s international trading challenge, combining <strong>algorithmic trading</strong> rounds, where participants submit Python trading bots, with <strong>manual trading</strong> puzzles in game theory and probability. I worked on quantitative modelling and trading-strategy development, finishing <strong>26th globally</strong> and <strong>5th in India</strong>.</p>
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>Be the market maker</h2>
+  <p>You quote a bid and an ask around the item's fair price. Send traders your way and watch your tally. Then move the fair price and see what happens to the units you are holding. The spread earns small, steady amounts; holding stock exposes you to price moves.</p>
 
-  <h2>Areas</h2>
-  <div class="chips">
-    <span class="chip">Algorithmic Trading</span><span class="chip">Market Making</span><span class="chip">Mathematical Modelling</span><span class="chip">Quantitative Finance</span>
-  </div>
-</article>
+  <figure class="xp-fig" id="pr-fig-toy">
+    <div class="xp-fig-head" style="flex-wrap:wrap">
+      <label for="pr-spread" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px;flex:1 1 260px">
+        your spread <input id="pr-spread" type="range" min="2" max="8" step="2" value="2" style="flex:1"> <b id="pr-spread-val" style="min-width:2em">2</b>
+      </label>
+    </div>
+    <div class="xp-fig-head" style="flex-wrap:wrap;justify-content:flex-start;border-top:0">
+      <button class="xp-replay" type="button" id="pr-sell">A trader sells to you</button>
+      <button class="xp-replay" type="button" id="pr-buy">A trader buys from you</button>
+      <button class="xp-replay" type="button" id="pr-up">Fair price +3</button>
+      <button class="xp-replay" type="button" id="pr-down">Fair price −3</button>
+      <button class="xp-replay" type="button" id="pr-reset">Reset</button>
+    </div>
+    <div class="xp-stage"><svg id="pr-svg-toy" viewBox="0 0 700 260" role="img" aria-label="Your bid and ask around the fair price, and a tally of units held, cash and profit"></svg></div>
+    <p class="xp-caption">You always re-centre your quotes on the current fair price. In this toy every trader accepts your price; in a real market a wider spread earns more per trade but attracts fewer traders, because others are quoting better prices. Illustration.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">For the curious</p>
+  <h2>A few more terms</h2>
+  <details class="xp-details">
+    <summary>Mid price, inventory and why market making is not free money <span class="xp-pill">concepts</span></summary>
+    <div>
+      <p>The <strong>mid price</strong> is the average of the best bid and the best ask, a common quick estimate of what an item is worth right now. A market maker's <strong>inventory</strong> is the number of units it holds after its trades; positive means it owns units, negative means it has sold units it did not have. Every trade at its quotes earns roughly half the spread compared with the mid price, but inventory gains or loses value whenever the price moves, as the toy above shows. Balancing those two is the core problem of market making.</p>
+    </div>
+  </details>
+  <details class="xp-details">
+    <summary>What this page does and does not cover <span class="xp-pill">scope</span></summary>
+    <div>
+      <p>The format described above follows the organisers' public description of Prosperity. The order book and the market-making toy are generic teaching illustrations. They do not describe the products, strategies or results of Aravind's entry; the only result reported here is his final ranking.</p>
+    </div>
+  </details>
+</section>
+  </article>
+</div>
 </main>
-<script src="../assets/js/site.js?v=20261202f"></script>
+<script src="../assets/js/site.js?v=20261217"></script>
+<script src="../assets/js/explainer.js?v=20261217"></script>
+<script src="../assets/js/xp/imc-prosperity.js?v=20261217"></script>
 </body>
 </html>

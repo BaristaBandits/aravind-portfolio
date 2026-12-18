@@ -7,112 +7,227 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2218%22 fill=%22%231f4e9c%22/><text x=%2250%22 y=%2268%22 font-size=%2252%22 text-anchor=%22middle%22 fill=%22white%22 font-family=%22Roboto,Arial%22>AR</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/style.css?v=20261202f">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Slab:wght@300;400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=20261217">
+<link rel="stylesheet" href="../assets/css/explainer.css?v=20261217">
 <script>try{var t=localStorage.getItem("theme")}catch(e){}document.documentElement.setAttribute("data-theme",t||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"))</script>
 <title>Zipfian Good-Turing Estimator · Aravind Ramana</title>
-<meta name="description" content="Zipfian Good-Turing (ZGT): probability estimation for heavy-tailed distributions.">
+<meta name="description" content="Count the words in a book and many of them turn up only once. The classic Good-Turing method treats all of those words as equally likely. ZGT keeps the same total but splits it unevenly, the way real language behaves.">
 </head>
 <body data-root="../" data-page="projects">
 <main class="container">
-<article class="article">
-  <a class="back" href="../projects.html">← all projects</a>
-  <p class="eyebrow" style="margin:22px 0 0">Information Theory · Statistical Estimation</p>
-  <h1>Zipfian Good-Turing Estimator</h1>
-  <p class="meta"><strong>Aravind Ramana V</strong>, <a href="https://www.ee.iitm.ac.in/andrew/">Andrew Thangaraj</a> · Indian Institute of Technology Madras · Research manuscript</p>
+<div class="xp">
+  <header class="xp-hero">
+    <a class="back" href="../projects.html">← all projects</a>
+    <p class="xp-kicker">Research manuscript · Information theory · Statistical estimation</p>
+    <h1 class="xp-title">Zipfian Good-Turing Estimator</h1>
+    <p class="xp-lede">Count the words in a book and many of them turn up only once. A classic method treats all of those words as equally likely. In real language they are not. ZGT keeps the same total but splits it unevenly, a few bigger shares and many small ones, and the estimates get much more accurate.</p>
+    <p class="xp-byline"><strong>Aravind Ramana V</strong>, <a href="https://www.ee.iitm.ac.in/andrew/">Andrew Thangaraj</a> · Indian Institute of Technology Madras · Research manuscript</p>
+    <p class="xp-links"><a class="xp-btn" href="../assets/papers/zipfian-good-turing-estimator.pdf" target="_blank" rel="noopener">↓ Paper PDF</a><a class="xp-btn" href="../publications.html">Publications</a></p>
+  </header>
+  <article class="xp-body">
+<section class="xp-section">
+  <p class="xp-label">In one minute</p>
+  <ul class="xp-tldr">
+    <li>To guess how likely each word is, you count how often it appears in a sample of text. Words seen the same number of times form a group: all the words seen once, all the words seen twice, and so on.</li>
+    <li>A classic method, <strong>Good-Turing</strong>, is very good at deciding how much probability each group gets <em>in total</em>. But inside a group it gives <strong>every word the same share</strong>.</li>
+    <li>Language is lopsided: a few words are much more common than the rest. So <strong>ZGT</strong> splits each group's total into a short, steep "head" and a long, flat "tail", and <strong>keeps the group's total exactly the same</strong>.</li>
+    <li>On a novel (<em>A Tale of Two Cities</em>), the WikiText-2 text collection and synthetic test cases, this cut the error of the per-word estimates by <strong>10 to 50 times</strong> compared with equal splitting.</li>
+  </ul>
+  <div class="xp-stats">
+    <div class="xp-stat"><div class="n">10–50×</div><div class="l">lower per-word error (mean squared error) than the equal Good-Turing split</div></div>
+    <div class="xp-stat"><div class="n">&gt;10×</div><div class="l">better match to the true distribution (KL divergence) in the reported settings</div></div>
+    <div class="xp-stat"><div class="n" data-count="100" data-suffix="%">100%</div><div class="l">of each group's Good-Turing total is kept, exactly</div></div>
+  </div>
+</section>
 
-  <div class="links-row">
-    <a class="pill primary" href="../assets/papers/zipfian-good-turing-estimator.pdf" target="_blank" rel="noopener">↓ Paper PDF</a>
-    <a class="pill" href="../publications.html">Publications</a>
+<section class="xp-section">
+  <p class="xp-label">The setting</p>
+  <h2>Guessing probabilities from a sample</h2>
+  <p>Suppose you read a novel and want to know how likely every word is. The obvious move is to count. Common words like "the" appear thousands of times, so their counts are reliable. The trouble is the rare words. Many words appear just once, and a huge number never appear at all, even though they exist.</p>
+  <p>So statisticians sort words into <span class="xp-term" data-def="All the words that appeared the same number of times in the sample: e.g. the class of words seen exactly once (singletons), or the class of words never seen (unseen).">frequency classes</span> by their count: the <em>unseen</em> words (count 0), the <em>singletons</em> (count 1), the words seen twice, and so on. <span class="xp-term" data-def="A classic estimator that decides how much total probability each frequency class should get, based on how many words fall in each class.">Good-Turing</span> then decides how much total probability each class deserves. For that total it is provably about as good as any method can be.</p>
+  <p>The weak point is what happens next. Good-Turing hands every word in a class the <strong>same</strong> share. That works if the words in a class are roughly equally likely. In language they are not: word frequencies follow <span class="xp-term" data-def="The pattern that the 2nd most common item is about half as common as the 1st, the 3rd about a third, and so on: the share of the item at rank r falls like 1 / r^s.">Zipf's law</span>, so even among words you happened to see once, some are truly much more likely than others.</p>
+
+  <div class="xp-analogy">
+    <p class="xp-label">Think of it like</p>
+    <p>Cutting a pizza for a table of guests. Good-Turing knows exactly how big that table's pizza should be, but cuts it into equal slices. ZGT uses the same pizza and cuts it the way appetites usually are: a few big slices for the hungriest guests, then many small, equal slices. Nothing is added or thrown away.</p>
   </div>
 
-  <div class="callout">
-    <p><strong>TL;DR.</strong> Good-Turing gets the total mass of each frequency class right but spreads it uniformly. ZGT models each class as a <strong>Zipfian head plus a uniform tail</strong> and recovers the ordered probabilities inside the class, giving a <strong>10–50× reduction in per-type MSE</strong> while preserving the Good-Turing mass.</p>
-  </div>
-
-  <figure style="margin:8px 0 0">
-    <img src="../assets/img/zgt/schematic.svg" alt="Zipfian head plus uniform tail within a frequency class">
-    <figcaption><b>Idea.</b> Good-Turing assigns each symbol in a frequency class the same probability (dashed line). ZGT keeps the class’s total mass but splits it into a Zipfian head and a uniform tail. Schematic.</figcaption>
+  <figure class="xp-fig" id="zgt-hero">
+    <div class="xp-fig-head"><span class="xp-phase"></span><button class="xp-replay" type="button">↻ Replay</button></div>
+    <div class="xp-stage"><svg viewBox="0 0 700 340" role="img" aria-label="Animation: the probability share of the words seen once is first split equally, then reshaped into a steep head and flat tail while the total stays the same"></svg></div>
+    <p class="xp-caption"><b>Figure 1.</b> One frequency class: twenty words that were each seen exactly once. The column on the right is the class's total share, which never changes. Good-Turing splits it equally (dashed line); ZGT reshapes it into a Zipf-shaped head plus a flat tail. Illustration with made-up numbers.</p>
   </figure>
+  <p>One subtlety: ZGT estimates the <strong>sizes</strong> of the shares, sorted from largest to smallest. It does not try to say <em>which</em> particular unseen word will be the common one. The evaluation is done on these sorted probabilities.</p>
+</section>
 
-  <h2>Abstract</h2>
-  <p>Good-Turing smoothing is minimax optimal for estimating the total probability mass of each frequency class, but its standard uniform within-class allocation is inaccurate for heavy-tailed distributions. We propose the <strong>Zipfian Good-Turing (ZGT)</strong> estimator, which models each frequency class as a Zipfian head plus a uniform tail. To characterise this structure we introduce a <strong>population Zipf statistic Z(s)</strong>, which vanishes if and only if the ordered class probabilities follow a Zipf law with exponent s.</p>
-  <p>Using prevalence statistics and vocabulary size, ZGT estimates the ordered probability vector within a frequency class. We evaluate the method on real corpora (<em>A Tale of Two Cities</em> and WikiText-2) and on synthetic distributions, and observe substantial improvements in within-class probability estimation over the uniform Good-Turing baseline.</p>
+<section class="xp-section">
+  <p class="xp-label">How it works</p>
+  <h2>From counts to a reshaped class, step by step</h2>
+  <p>ZGT needs two ingredients: the <span class="xp-term" data-def="How many distinct words were seen exactly k times, for each k. For example: 900 words seen once, 300 seen twice, ...">prevalence statistics</span> of the sample and the size of the vocabulary. Step through the recipe:</p>
 
-  <h2>Motivation</h2>
-  <p>Natural language is heavy-tailed: a small number of words account for a large fraction of the probability mass. Classical Good-Turing estimates the aggregate mass of each frequency class well, but redistributing it uniformly ignores the heterogeneity among the individual probabilities. ZGT explicitly models the <em>ordered</em> probability structure within each class.</p>
-
-  <h2>Key contributions</h2>
-  <h3>Population Zipf statistic</h3>
-  <p>A deterministic, non-negative functional Z(s) that is zero <strong>if and only if</strong> the ordered head probabilities follow a Zipf distribution with exponent s.</p>
-  <h3>Zipfian head + uniform tail model</h3>
-  <p>Each frequency class is modelled as a structured power-law head followed by a uniform residual tail.</p>
-  <h3>Adaptive estimation</h3>
-  <p>ZGT estimates the Zipf exponent, selects an adaptive head size with a moment-based quadratic discriminant, and recovers ordered probabilities <strong>while preserving the total Good-Turing mass</strong>.</p>
-  <h3>Theory</h3>
-  <p>A non-asymptotic bound on the aggregate head-moment discrepancy, with leading rate <strong>O(n<sup>−2</sup>)</strong> under the stated assumptions (including oracle tail correction).</p>
-  <h3>Empirical evaluation</h3>
-  <p>Comparisons against Simple Good-Turing and Kneser-Ney unigram smoothing on natural-language corpora and synthetic distributions.</p>
-
-  <h2>Results</h2>
-  <ul>
-    <li><strong>10–50× reduction</strong> in per-type mean squared error relative to uniform Good-Turing.</li>
-    <li><strong>Over an order of magnitude</strong> improvement in KL divergence in the reported settings.</li>
-    <li>Better estimates for the <strong>unseen</strong> and <strong>singleton</strong> classes.</li>
-    <li>Aggregate Good-Turing probability mass is preserved exactly.</li>
-  </ul>
-  <p style="color:var(--muted);font-size:0.92rem">Evaluation is on ordered probabilities within a class. The method does not try to predict the identities of individual unseen words.</p>
-
-  <h2>Datasets</h2>
-  <table class="data">
-    <thead><tr><th>Dataset</th><th>Description</th></tr></thead>
-    <tbody>
-      <tr><td><em>A Tale of Two Cities</em></td><td>~135,000 word tokens, ~10,000 unique types</td></tr>
-      <tr><td>WikiText-2</td><td>~2.6M tokens, ~65,000 distinct types</td></tr>
-      <tr><td>Synthetic Zipf</td><td>Vocabulary size 5,000, exponent s = 1</td></tr>
-      <tr><td>Synthetic Uniform</td><td>Vocabulary size 5,000</td></tr>
-    </tbody>
-  </table>
-
-  <h2>Figures</h2>
-  <div class="figures">
-    <figure class="wide">
-      <img src="../assets/img/zgt/figure1.png" alt="Population Zipf statistic and synthetic experiments" data-fallback="Upload assets/img/zgt/figure1.png (paper p. 4)">
-      <figcaption><b>Figure 1.</b> Population Zipf statistic and synthetic experiments.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/zgt/figure2.png" alt="Unseen-class estimation on WikiText-2" data-fallback="Upload assets/img/zgt/figure2.png (paper p. 8)">
-      <figcaption><b>Figure 2.</b> Unseen-class estimation on WikiText-2.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/zgt/figure3.png" alt="Unseen-class estimation on A Tale of Two Cities" data-fallback="Upload assets/img/zgt/figure3.png (paper p. 9)">
-      <figcaption><b>Figure 3.</b> Unseen-class estimation on <em>A Tale of Two Cities</em>.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/zgt/figure4.png" alt="Singleton-class estimation on WikiText-2" data-fallback="Upload assets/img/zgt/figure4.png (paper p. 10)">
-      <figcaption><b>Figure 4.</b> Singleton-class estimation on WikiText-2.</figcaption>
-    </figure>
-    <figure>
-      <img src="../assets/img/zgt/figure5.png" alt="Singleton-class estimation on A Tale of Two Cities" data-fallback="Upload assets/img/zgt/figure5.png (paper p. 10)">
-      <figcaption><b>Figure 5.</b> Singleton-class estimation on <em>A Tale of Two Cities</em>.</figcaption>
-    </figure>
-    <figure class="wide">
-      <img src="../assets/img/zgt/figure6.png" alt="Synthetic distribution experiments" data-fallback="Upload assets/img/zgt/figure6.png (paper p. 11)">
-      <figcaption><b>Figure 6.</b> Synthetic distribution experiments.</figcaption>
+  <div class="xp-steps" id="zgt-steps">
+    <div class="xp-step" data-title="Count">
+      <p class="xp-step-kicker">Step 1</p>
+      <h3>Sort words into classes by their count</h3>
+      <p>Count every word, then group them: never seen, seen once, seen twice, three times. Because the size of the vocabulary is known, we also know how many words were never seen at all.</p>
+    </div>
+    <div class="xp-step" data-title="Class totals">
+      <p class="xp-step-kicker">Step 2</p>
+      <h3>Good-Turing sets each class's total</h3>
+      <p>Good-Turing gives each class a total amount of probability. ZGT keeps these totals as they are. Normally the total would now be cut into equal pieces, one per word.</p>
+    </div>
+    <div class="xp-step" data-title="Steepness">
+      <p class="xp-step-kicker">Step 3</p>
+      <h3>Estimate how steep the head should be</h3>
+      <p>Zoom into one class. ZGT estimates the <span class="xp-term" data-def="The number s in Zipf's law. s = 0 means everything is equally likely; larger s means the top items take a bigger share.">Zipf exponent</span> s, which says how quickly the shares should fall from the largest to the smaller ones.</p>
+    </div>
+    <div class="xp-step" data-title="Head size">
+      <p class="xp-step-kicker">Step 4</p>
+      <h3>Decide where the head ends</h3>
+      <p>Only the first few words in a class follow the steep pattern. ZGT picks this head size from the data. The remaining words form a flat tail.</p>
+    </div>
+    <div class="xp-step" data-title="Same total">
+      <p class="xp-step-kicker">Step 5</p>
+      <h3>Fill in the shares, keep the total</h3>
+      <p>The head gets Zipf-shaped shares and the tail gets equal shares, scaled so that the class adds up to exactly the Good-Turing total. Nothing moves between classes.</p>
+    </div>
+    <figure class="xp-fig" style="margin-top:14px">
+      <div class="xp-stage"><svg id="zgt-steps-svg" viewBox="0 0 700 300" role="img" aria-label="Diagram for the current step of the ZGT recipe"></svg></div>
+      <p class="xp-caption">The ZGT recipe on a toy sample. Schematic with made-up numbers.</p>
     </figure>
   </div>
+</section>
 
-  <h2>Future directions</h2>
-  <ul>
-    <li>Robust exponent estimation under sparse observations.</li>
-    <li>Consistency analysis of the plug-in estimator.</li>
-    <li>Extension to settings where the vocabulary size is unknown.</li>
-    <li>Joint estimation of vocabulary size and the probability distribution.</li>
-  </ul>
+<section class="xp-section">
+  <p class="xp-label">Try it</p>
+  <h2>Reshape a class yourself</h2>
+  <p>Here is one class of 20 words. Change the Zipf exponent and the head size and watch the shares move. However you set them, the total stays at 100% of the class's Good-Turing share. At exponent 0 you get back the equal split.</p>
 
-  <p style="margin-top:36px;color:var(--muted);font-size:0.9rem"><strong>Keywords:</strong> Good-Turing smoothing, Zipf’s law, language modelling, probability estimation, missing mass, heavy-tailed distributions.</p>
-</article>
+  <figure class="xp-fig" id="zgt-toy">
+    <div class="xp-fig-head" style="flex-direction:column;align-items:stretch;gap:6px">
+      <label for="zgt-s" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px">
+        <span style="min-width:7.5em">Zipf exponent s</span> <input id="zgt-s" type="range" min="0" max="2" step="0.05" value="1" style="flex:1"> <b id="zgt-s-val" style="min-width:2.6em">1.00</b>
+      </label>
+      <label for="zgt-k" style="font-size:14px;color:var(--xp-ink);display:flex;align-items:center;gap:10px">
+        <span style="min-width:7.5em">head size</span> <input id="zgt-k" type="range" min="1" max="20" step="1" value="6" style="flex:1"> <b id="zgt-k-val" style="min-width:2.6em">6</b>
+      </label>
+    </div>
+    <div class="xp-stage"><svg id="zgt-toy-svg" viewBox="0 0 700 280" role="img" aria-label="Bar chart of the shares of 20 words in one class for the chosen exponent and head size"></svg></div>
+    <p class="xp-caption">Each bar is one word's share of the class total, sorted. The dashed line is Good-Turing's equal share (5% each). The right column is the class total. Illustration: in the toy, tail words get the share the next head word would have had.</p>
+  </figure>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">Results</p>
+  <h2>Tested on real text and on synthetic data</h2>
+  <p>ZGT was compared with the equal Good-Turing split and with two standard smoothing methods, Simple Good-Turing and Kneser-Ney, on real text and on computer-generated word lists where the true probabilities are known.</p>
+
+  <div class="xp-tabs">
+    <div class="xp-tab" data-title="What improved">
+      <ul class="xp-tldr">
+        <li><strong>10–50× lower</strong> per-word mean squared error than the equal Good-Turing split.</li>
+        <li><strong>More than an order of magnitude</strong> better KL divergence (a measure of how far an estimate is from the truth) in the reported settings.</li>
+        <li>Better estimates for the two hardest classes: the <strong>unseen</strong> words and the <strong>singletons</strong>.</li>
+        <li>The total Good-Turing probability of every class is <strong>preserved exactly</strong>.</li>
+      </ul>
+    </div>
+    <div class="xp-tab" data-title="Datasets">
+      <table class="data">
+        <thead><tr><th>Dataset</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><em>A Tale of Two Cities</em></td><td>~135,000 word tokens, ~10,000 unique types</td></tr>
+          <tr><td>WikiText-2</td><td>~2.6M tokens, ~65,000 distinct types</td></tr>
+          <tr><td>Synthetic Zipf</td><td>Vocabulary size 5,000, exponent s = 1</td></tr>
+          <tr><td>Synthetic Uniform</td><td>Vocabulary size 5,000</td></tr>
+        </tbody>
+      </table>
+      <p class="xp-caption" style="padding:10px 0 0">A <em>token</em> is one occurrence of a word; a <em>type</em> is a distinct word. "the" appearing 5,000 times is 5,000 tokens but one type.</p>
+    </div>
+    <div class="xp-tab" data-title="Unseen words">
+      <figure class="xp-fig" style="margin:0 0 14px">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure2.png" alt="Unseen-class estimation on WikiText-2" data-fallback="Upload assets/img/zgt/figure2.png (paper p. 8)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 2.</b> Unseen-class estimation on WikiText-2.</p>
+      </figure>
+      <figure class="xp-fig" style="margin:0">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure3.png" alt="Unseen-class estimation on A Tale of Two Cities" data-fallback="Upload assets/img/zgt/figure3.png (paper p. 9)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 3.</b> Unseen-class estimation on <em>A Tale of Two Cities</em>.</p>
+      </figure>
+    </div>
+    <div class="xp-tab" data-title="Singletons">
+      <figure class="xp-fig" style="margin:0 0 14px">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure4.png" alt="Singleton-class estimation on WikiText-2" data-fallback="Upload assets/img/zgt/figure4.png (paper p. 10)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 4.</b> Singleton-class estimation on WikiText-2.</p>
+      </figure>
+      <figure class="xp-fig" style="margin:0">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure5.png" alt="Singleton-class estimation on A Tale of Two Cities" data-fallback="Upload assets/img/zgt/figure5.png (paper p. 10)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 5.</b> Singleton-class estimation on <em>A Tale of Two Cities</em>.</p>
+      </figure>
+    </div>
+    <div class="xp-tab" data-title="Synthetic">
+      <figure class="xp-fig" style="margin:0 0 14px">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure1.png" alt="Population Zipf statistic and synthetic experiments" data-fallback="Upload assets/img/zgt/figure1.png (paper p. 4)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 1.</b> Population Zipf statistic and synthetic experiments.</p>
+      </figure>
+      <figure class="xp-fig" style="margin:0">
+        <div class="xp-stage"><img src="../assets/img/zgt/figure6.png" alt="Synthetic distribution experiments" data-fallback="Upload assets/img/zgt/figure6.png (paper p. 11)" loading="lazy"></div>
+        <p class="xp-caption"><b>Paper Figure 6.</b> Synthetic distribution experiments.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="xp-section">
+  <p class="xp-label">For the curious</p>
+  <h2>The precise statements</h2>
+  <details class="xp-details">
+    <summary>Abstract <span class="xp-pill">paper</span></summary>
+    <div>
+      <p>Good-Turing smoothing is minimax optimal for estimating the total probability mass of each frequency class, but its standard uniform within-class allocation is inaccurate for heavy-tailed distributions. We propose the <strong>Zipfian Good-Turing (ZGT)</strong> estimator, which models each frequency class as a Zipfian head plus a uniform tail. To characterise this structure we introduce a <strong>population Zipf statistic Z(s)</strong>, which vanishes if and only if the ordered class probabilities follow a Zipf law with exponent s.</p>
+      <p>Using prevalence statistics and vocabulary size, ZGT estimates the ordered probability vector within a frequency class. We evaluate the method on real corpora (<em>A Tale of Two Cities</em> and WikiText-2) and on synthetic distributions, and observe substantial improvements in within-class probability estimation over the uniform Good-Turing baseline.</p>
+    </div>
+  </details>
+  <details class="xp-details">
+    <summary>Key contributions <span class="xp-pill">math</span></summary>
+    <div>
+      <p><strong>Population Zipf statistic.</strong> A deterministic, non-negative functional Z(s) that is zero <em>if and only if</em> the ordered head probabilities follow a Zipf distribution with exponent s:</p>
+      <p class="xp-math">Z(s) = 0 &nbsp;⇔&nbsp; p<sub>(r)</sub> ∝ r<sup>−s</sup> over the head</p>
+      <p><strong>Zipfian head + uniform tail.</strong> Each frequency class is modelled as a structured power-law head followed by a uniform residual tail.</p>
+      <p><strong>Adaptive estimation.</strong> ZGT estimates the Zipf exponent, selects an adaptive head size with a moment-based quadratic discriminant, and recovers ordered probabilities while preserving the total Good-Turing mass.</p>
+      <p><strong>Theory.</strong> A non-asymptotic bound on the aggregate head-moment discrepancy, with leading rate <strong>O(n<sup>−2</sup>)</strong> under the stated assumptions (including oracle tail correction).</p>
+      <p><strong>Empirical evaluation.</strong> Comparisons against Simple Good-Turing and Kneser-Ney unigram smoothing on natural-language corpora and synthetic distributions. Evaluation is on ordered probabilities within a class; the method does not try to predict the identities of individual unseen words.</p>
+    </div>
+  </details>
+  <details class="xp-details">
+    <summary>Future directions <span class="xp-pill">open</span></summary>
+    <div>
+      <ul>
+        <li>Robust exponent estimation under sparse observations.</li>
+        <li>Consistency analysis of the plug-in estimator.</li>
+        <li>Extension to settings where the vocabulary size is unknown.</li>
+        <li>Joint estimation of vocabulary size and the probability distribution.</li>
+      </ul>
+      <p><strong>Keywords:</strong> Good-Turing smoothing, Zipf’s law, language modelling, probability estimation, missing mass, heavy-tailed distributions.</p>
+    </div>
+  </details>
+</section>
+
+<section class="xp-section xp-paper">
+  <p class="xp-label">Paper</p>
+  <p class="title">Zipfian Good-Turing Estimator</p>
+  <p><strong>Aravind Ramana V</strong>, <a href="https://www.ee.iitm.ac.in/andrew/">Andrew Thangaraj</a>. Research manuscript, Indian Institute of Technology Madras. <a href="../assets/papers/zipfian-good-turing-estimator.pdf" target="_blank" rel="noopener">Paper PDF</a></p>
+  <div class="xp-bib"><pre>@unpublished{ramana2026zgt,
+  title  = {Zipfian Good-Turing Estimator},
+  author = {Ramana V, Aravind and Thangaraj, Andrew},
+  note   = {Manuscript},
+  year   = {2026}
+}</pre></div>
+</section>
+  </article>
+</div>
 </main>
-<script src="../assets/js/site.js?v=20261202f"></script>
+<script src="../assets/js/site.js?v=20261217"></script>
+<script src="../assets/js/explainer.js?v=20261217"></script>
+<script src="../assets/js/xp/zipfian-good-turing.js?v=20261217"></script>
 </body>
 </html>
